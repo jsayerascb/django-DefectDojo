@@ -476,7 +476,7 @@ class TrivyParser:
         return items
 
     def get_lines_as_string_table(self, lines):
-        if lines is None:
+        if not lines:
             return ""
         # Define column headers
         headers = ["Number", "Content"]

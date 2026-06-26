@@ -346,6 +346,25 @@ Number  Content
             self.assertEqual(len(findings), 1)
             self.assertEqual("Low", findings[0].severity)
 
+    def test_misconfig_empty_lines(self):
+        """Empty CauseMetadata.Code.Lines should not append a 'Number Content' header to description"""
+        with sample_path("misconfig_empty_lines.json").open(encoding="utf-8") as test_file:
+            parser = TrivyParser()
+            findings = parser.get_findings(test_file, Test())
+            self.assertEqual(len(findings), 1)
+            finding = findings[0]
+            self.assertEqual("DS002C - Image user should not be 'root'", finding.title)
+            self.assertEqual("High", finding.severity)
+            self.assertNotIn("Number", finding.description)
+            self.assertNotIn("Content", finding.description)
+            expected_description = """**Target:** Dockerfile
+**Type:** Dockerfile Security Check
+
+Running containers with 'root' user can lead to a container escape situation. It is a best practice to run containers as non-root users, which can be done by adding a 'USER' statement to the Dockerfile.
+Specify at least 1 USER command in Dockerfile with non-root user as argument or add image gcr.io/distroless/static-debian12 to the allow list
+"""
+            self.assertEqual(expected_description, finding.description)
+
     def test_cvssv4_severity_sources(self):
         """Testing with three findings with CVSSv4 scores"""
         with sample_path("cvssv4_severity_source.json").open(encoding="utf-8") as test_file:
